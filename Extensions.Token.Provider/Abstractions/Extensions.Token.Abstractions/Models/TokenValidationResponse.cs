@@ -1,6 +1,4 @@
-﻿using System.Security.Claims;
-
-namespace Extensions.Token.Abstractions.Models;
+﻿namespace Extensions.Token.Abstractions.Models;
 
 public record TokenValidationResponse
 {

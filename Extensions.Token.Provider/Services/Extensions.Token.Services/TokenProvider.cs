@@ -15,7 +15,7 @@ public class TokenProvider : ITokenProvider
         throw new NotImplementedException();
     }
 
-    public Task<TokenProviderResponse> RevokeTokenAsync(TokenRevocationRequest request, CancellationToken cancellation = default)
+    public Task RevokeTokenAsync(TokenRevocationRequest request, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
     }

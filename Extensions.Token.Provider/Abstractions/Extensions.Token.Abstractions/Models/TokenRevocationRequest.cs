@@ -1,4 +1,5 @@
 ﻿namespace Extensions.Token.Abstractions.Models;
+
 public record TokenRevocationRequest
 {
     public required string TokenId { get; init; }
