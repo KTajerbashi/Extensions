@@ -1,5 +1,6 @@
 using Extensions.Token.Services;
 using Extensions.Token.Services.Options;
+using Extensions.Token.WebApi.TokenProvider;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
@@ -66,6 +67,8 @@ public class Program
                         "Bearer", document)] = []
                 });
         });
+
+        builder.Services.AddScoped<ITokenService, TokenService>();
 
         var app = builder.Build();
 
