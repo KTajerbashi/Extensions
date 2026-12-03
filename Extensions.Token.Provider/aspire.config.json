@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "Extensions.Token.Provider.AppHost/Extensions.Token.Provider.AppHost.csproj"
+  }
+}

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Abstractions/">
+    <Project Path="Abstractions/Extensions.Token.Abstractions/Extensions.Token.Abstractions.csproj" />
+  </Folder>
+  <Folder Name="/EndPoints/">
+    <Project Path="EndPoints/Extensions.Token.AppHost/Extensions.Token.AppHost.csproj" />
+    <Project Path="EndPoints/Extensions.Token.ServiceDefaults/Extensions.Token.ServiceDefaults.csproj" />
+    <Project Path="EndPoints/Extensions.Token.WebApi/Extensions.Token.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="Services/Extensions.Token.Services/Extensions.Token.Services.csproj" />
+  </Folder>
+</Solution>
