@@ -3,35 +3,29 @@ using System.Collections.Concurrent;
 
 namespace Extensions.Token.Services;
 
+/// <summary>Development/test only. Not suitable for multi-instance production deployments.</summary>
 public sealed class InMemoryTokenRevocationStore : ITokenRevocationStore
 {
-    private readonly ConcurrentDictionary<string, DateTimeOffset> _revokedTokens = new();
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _revoked = new(StringComparer.Ordinal);
 
-    public Task RevokeAsync(string tokenId, DateTimeOffset expiresAt, CancellationToken cancellationToken = default)
+    public ValueTask RevokeAsync(string tokenId, DateTimeOffset expiresAt, string? reason = null, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-
-        if (expiresAt <= DateTimeOffset.UtcNow)
-            return Task.CompletedTask;
-
-        _revokedTokens[tokenId] = expiresAt;
-
-        return Task.CompletedTask;
+        if (string.IsNullOrWhiteSpace(tokenId)) throw new ArgumentException("TokenId is required.", nameof(tokenId));
+        if (expiresAt <= DateTimeOffset.UtcNow) return ValueTask.CompletedTask;
+        _revoked[tokenId] = expiresAt;
+        return ValueTask.CompletedTask;
     }
 
-    public Task<bool> IsRevokedAsync(string tokenId, CancellationToken cancellationToken = default)
+    public ValueTask<bool> IsRevokedAsync(string tokenId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-
-        if (!_revokedTokens.TryGetValue(tokenId, out var expiresAt))
-            return Task.FromResult(false);
-
+        if (!_revoked.TryGetValue(tokenId, out var expiresAt)) return ValueTask.FromResult(false);
         if (expiresAt <= DateTimeOffset.UtcNow)
         {
-            _revokedTokens.TryRemove(tokenId, out _);
-            return Task.FromResult(false);
+            _revoked.TryRemove(tokenId, out _);
+            return ValueTask.FromResult(false);
         }
-
-        return Task.FromResult(true);
+        return ValueTask.FromResult(true);
     }
 }

@@ -16,4 +16,8 @@
     <ProjectReference Include="..\..\Abstractions\Extensions.Token.Abstractions\Extensions.Token.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\" />
+  </ItemGroup>
+
 </Project>

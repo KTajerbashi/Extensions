@@ -1,7 +1,6 @@
 ﻿using System.Security.Cryptography;
 
 namespace Extensions.Token.Services;
-
 public static class TokenKeyGenerator
 {
     /// <summary>

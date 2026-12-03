@@ -1,8 +1,9 @@
 using Extensions.Token.Services;
+using Extensions.Token.Services.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
-using System.Reflection;   // 👈 add this
+using System.Reflection;
 
 namespace Extensions.Token.WebApi;
 
@@ -11,40 +12,60 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
         builder.AddServiceDefaults();
 
+        // Controllers
         builder.Services.AddControllers();
+
+        // Token Provider
+        builder.Services.AddTokenProvider(builder.Configuration, options =>
+        {
+            builder.Configuration
+                .GetSection("Token")
+                .Bind(options);
+        });
+        builder.Services.Configure<TokenClientsOptions>(builder.Configuration.GetSection(TokenOptions.SectionName));
+
+        // OpenAPI
         builder.Services.AddOpenApi();
-        // Swashbuckle v10: از AddOpenApi / MapOpenApi استفاده نکنید
+
+        // Swagger
         builder.Services.AddSwaggerGen(options =>
         {
             options.SwaggerDoc("v1", new OpenApiInfo
             {
-                Title = "My WebApi",
+                Title = "Extensions.Token API",
                 Version = "v1",
-                Description = "Sample API on .NET 10"
+                Description = "JWT and JWE Token Management API"
             });
 
-            var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-            var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+            var xmlFile =
+                $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+
+            var xmlPath = Path.Combine(
+                AppContext.BaseDirectory,
+                xmlFile);
+
             if (File.Exists(xmlPath))
                 options.IncludeXmlComments(xmlPath);
 
-            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-            {
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT",
-                Description = "Enter your JWT token"
-            });
+            options.AddSecurityDefinition("Bearer",
+                new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "Enter your JWT token"
+                });
 
-            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-            {
-                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
-            });
+            options.AddSecurityRequirement(document =>
+                new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference(
+                        "Bearer", document)] = []
+                });
         });
-
-
 
         var app = builder.Build();
 
@@ -52,24 +73,26 @@ public class Program
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();                 // serves /openapi/v1.json
-            app.MapScalarApiReference();      // 👈 UI at /scalar/v1
-        }
+            app.MapOpenApi();
+            app.MapScalarApiReference();
 
-        // 👇 classic Swagger UI
-        if (app.Environment.IsDevelopment())
-        {
             app.UseSwagger();
             app.UseSwaggerUI(c =>
             {
-                c.SwaggerEndpoint("/swagger/v1/swagger.json", "Extensions.Token API v1");
-                 c.RoutePrefix = "swagger"; // optional: serve UI at root
+                c.SwaggerEndpoint(
+                    "/swagger/v1/swagger.json",
+                    "Extensions.Token API v1");
+
+                c.RoutePrefix = "swagger";
             });
         }
 
         app.UseHttpsRedirection();
+
         app.UseAuthorization();
+
         app.MapControllers();
+
         app.Run();
     }
 }
